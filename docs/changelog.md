@@ -43,6 +43,10 @@ Sauvegardez la base avant chaque mise à jour.
   où signaler la fraude dans le détail, et une notification au foyer. C'est un signal, pas
   un verdict ; rien sur l'instance n'est envoyé.
 - Une nouvelle sous-catégorie prend la couleur de sa catégorie parente.
+- **Règles par catégorie** : l'onglet Règles range les règles par catégorie, comme l'onglet
+  Catégories ; la vue **Par priorité** garde l'ordre d'application et le change.
+- **Recherche par montant** : un montant tapé dans la recherche (`42,50`, `-42.5`) trouve
+  les transactions de ce montant ; un montant entier (`42`) celles de 42,00 à 42,99.
 
 **Corrections**
 
@@ -52,6 +56,15 @@ Sauvegardez la base avant chaque mise à jour.
   synchroniser ; le fichier des banques de woob est remplacé d'un coup, sans risque de le
   perdre sur une écriture interrompue.
 - **Import d'un relevé** : l'aperçu tient compte du compte choisi.
+- **Validation dans l'application de la banque** (Crédit Mutuel notamment) : une validation
+  attendue en vain est traitée comme une authentification forte. Le foyer est prévenu qu'elle
+  est nécessaire, le portail propose de l'approuver, et la synchronisation ne relance pas
+  une nouvelle attente de 10 minutes.
+- **Catégories** : une catégorie qui a des sous-catégories n'est plus proposée pour classer
+  une transaction à la main ; à l'ajout d'une sous-catégorie, le portail signale les règles
+  qui visent encore la catégorie parente.
+- **Budget** : une catégorie de dépense plus remboursée que dépensée dans le mois affiche
+  le montant reçu, en vert, au lieu de 0.
 - **Réseau local en HTTP** : la connexion ne boucle plus quand `public_url` est en HTTPS.
 - **Agent IA (MCP)** : le refus du jeton dans l'URL renvoie vers OAuth.
 
@@ -93,8 +106,10 @@ Sauvegardez la base avant chaque mise à jour.
 - **Reconnexion** : chacun se reconnecte une fois dans le portail (la session passe dans
   un cookie). Après un changement de mot de passe depuis l'application mobile, celle-ci
   revient à son écran de connexion.
-- Quatre migrations : `2026-11-25_transaction_account`, `2026-11-27_user_tokens_valid_after`,
-  `2026-11-28_user_role` et `2026-11-29_category_rule`.
+- **Scripts et clients de l'API** : le champ `is_admin` des utilisateurs est obsolète, `role`
+  fait foi. `is_admin` est encore renvoyé (déduit du rôle) et accepté par `POST|PUT /user`.
+- Cinq migrations : `2026-11-25_transaction_account`, `2026-11-27_user_tokens_valid_after`,
+  `2026-11-28_user_role`, `2026-11-29_category_rule` et `2026-12-18_user_drop_is_admin`.
 
 ## 1.13.0 — 23 novembre 2026
 

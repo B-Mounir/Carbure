@@ -40,6 +40,10 @@ upgrade of the package takes care of them (see
   list, advice and where to report the fraud in the detail, and a notification to the
   household. It is a signal, not a verdict; nothing about the instance is sent.
 - A new sub-category takes the color of its parent category.
+- **Rules by category**: the Rules tab sorts the rules by category, like the Categories
+  tab; the **By priority** view keeps the order of application and changes it.
+- **Search by amount**: an amount typed in the search (`42,50`, `-42.5`) finds the
+  transactions of this amount; a whole amount (`42`) the ones from 42.00 to 42.99.
 
 **Fixes**
 
@@ -48,6 +52,14 @@ upgrade of the package takes care of them (see
   whose credentials cannot be decrypted no longer stops the others from syncing; woob's
   backends file is replaced at once, so an interrupted write cannot lose it.
 - **Import of a statement**: the preview uses the chosen account.
+- **Validation in the bank app** (Crédit Mutuel notably): a validation waited for in vain is
+  handled as a strong authentication. The household is told that it is needed, the portal
+  offers to approve it, and the sync does not start another 10-minute wait.
+- **Categories**: a category that has sub-categories is no longer offered to categorize a
+  transaction by hand; when a sub-category is added, the portal points out the rules that
+  still target the parent category.
+- **Budget**: an expense category refunded more than spent in the month shows the amount
+  received, in green, instead of 0.
 - **Local network over HTTP**: the login no longer loops when `public_url` is in HTTPS.
 - **AI agent (MCP)**: the refusal of the token in the URL points to OAuth.
 
@@ -89,8 +101,10 @@ upgrade of the package takes care of them (see
 - **Signing in again**: everyone signs in to the portal once more (the session moves to a
   cookie). After changing the password from the mobile app, the app goes back to its
   login screen.
-- Four migrations: `2026-11-25_transaction_account`, `2026-11-27_user_tokens_valid_after`,
-  `2026-11-28_user_role` and `2026-11-29_category_rule`.
+- **API scripts and clients**: the `is_admin` field of the users is deprecated, `role`
+  decides. `is_admin` is still returned (derived from the role) and accepted by `POST|PUT /user`.
+- Five migrations: `2026-11-25_transaction_account`, `2026-11-27_user_tokens_valid_after`,
+  `2026-11-28_user_role`, `2026-11-29_category_rule` and `2026-12-18_user_drop_is_admin`.
 
 ## 1.13.0 — November 23, 2026 { #1130-23-novembre-2026 }
 
