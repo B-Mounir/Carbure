@@ -1622,7 +1622,6 @@ export function createApiService(baseUrl, authenticated = false, onUnauthorized 
      * @throws {Error} If request fails
      */
     async function updateUser(userId, email, firstname, lastname, password, language, alertThreshold, theme, role = null, currentPassword = null) {
-        const url = `${baseUrl}/user?id=${userId}`;
         const body = { email, firstname, lastname };
 
         // Display theme of the portal (system, light, dark): sent only by the profile
