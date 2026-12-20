@@ -415,5 +415,6 @@ keeps track of what was done).
       them in the iOS Trends screen, and expose the series to the MCP `get_trends` tool.
 - [ ] Translations of the custom charts, custom range and "By category" chart of the Trends
       tab (`trendChart*`, `trendCategories*`, `trendsKind*`, `trendsChartKind`,
-      `trendsCustomRange`, `trendsFrom`, `trendsTo`, `trendsApplyRange`, `trendsRangeInvalid`)
+      `trendsCustomRange`, `trendsFrom`, `trendsTo`, `trendsApplyRange`, `trendsRangeInvalid`,
+      `trendTable*` of the data tables and their exports, #681)
       in `de`, `es`, `it`, `pt`: to be proofread by native speakers.
