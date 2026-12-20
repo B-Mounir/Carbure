@@ -45,19 +45,21 @@ LABEL org.opencontainers.image.title="Carbure" \
 
 # nginx, Python for woob (with the libraries of its compiled dependencies), gpgv (woob
 # checks the signature of the bank modules it downloads: without it, they are installed
-# unchecked), and the PHP extensions mysqli and APCu (built with temporary packages,
-# removed afterwards; APCu is built from its PECL archive: the PHP 8.6 images have no pecl);
+# unchecked), and the PHP extensions mysqli, mbstring and APCu (built with temporary packages,
+# removed afterwards; the PHP 8.6 images no longer ship mbstring, which needs oniguruma, nor
+# pecl: APCu is built from its PECL archive);
 # the packages of the base image are upgraded to the security fixes released since
 # hadolint ignore=DL3017,DL3018
 RUN apk upgrade --no-cache \
-    && apk add --no-cache nginx python3 curl ca-certificates gpgv libffi libxml2 libxslt libjpeg-turbo zlib libstdc++ \
-    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
+    && apk add --no-cache nginx python3 curl ca-certificates gpgv libffi libxml2 libxslt libjpeg-turbo zlib libstdc++ oniguruma \
+    && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers oniguruma-dev \
     && mkdir -p /usr/src/php/ext/apcu \
     && curl -fsSL -o /tmp/apcu.tgz "https://pecl.php.net/get/apcu-${APCU_VERSION}.tgz" \
     && tar -xzf /tmp/apcu.tgz --strip-components=1 -C /usr/src/php/ext/apcu \
     && rm /tmp/apcu.tgz \
-    && docker-php-ext-install mysqli apcu \
+    && docker-php-ext-install mysqli mbstring apcu \
     && apk del .build-deps \
+    && php -r 'exit(extension_loaded("mbstring") && extension_loaded("apcu") ? 0 : 1);' \
     && mkdir -p /run/nginx \
     && ln -sf /dev/stdout /var/log/nginx/access.log \
     && ln -sf /dev/stderr /var/log/nginx/error.log
