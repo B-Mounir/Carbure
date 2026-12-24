@@ -1352,17 +1352,62 @@ final class Transaction {
     public static function updateDate(int|string $id, string $date): array
     {
         self::checkDate($date);
-        $transaction = self::manualRow($id);
-        $parent = $transaction['split_of'] ?? $transaction['id'];
+        self::moveToDate([self::manualRow($id)], $date);
+        return self::withTags([self::manualRow($id)])[0];
+    }
 
-        Db::execute("UPDATE bank_transaction SET date = ? WHERE id = ? OR split_of = ?", "sii", $date, $parent, $parent);
+    /**
+     * Change the date several transactions are counted on at once (a selection of the list),
+     * all or none: like a single change, the real date of the bank and the UUID are kept, and
+     * a split transaction moves with all its parts.
+     *
+     * @param array<mixed> $ids  The ids of the transactions, or of parts (at most Tag::MAX_SELECTION)
+     * @param string       $date The new date of all of them (YYYY-MM-DD)
+     * @return array{updated: int} The number of transactions whose date changed, parts included
+     * @throws Error If an id is invalid (400), the selection too large (400), the date invalid
+     *               (400) or a transaction unknown (404)
+     */
+    #[ApiRoute('/transaction/dates', method: 'PUT', changes: ['transactions'])]
+    public static function updateDates(array $ids, string $date): array
+    {
+        $ids = Tag::idList($ids);
+        if ($ids === [] || count($ids) > Tag::MAX_SELECTION) {
+            throw new ApiError("Select 1 to " . Tag::MAX_SELECTION . " transactions", 400, 'tag_selection_limit', ['max' => Tag::MAX_SELECTION]);
+        }
+        self::checkDate($date);
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $rows = Db::select("SELECT id, split_of, date FROM bank_transaction WHERE id IN ($in)", str_repeat('i', count($ids)), ...$ids)
+            ->fetch_all(MYSQLI_ASSOC);
+        if (count($rows) !== count($ids)) {
+            throw new ApiError("Transaction not found", 404, 'transaction_not_found');
+        }
+        return ['updated' => self::moveToDate($rows, $date)];
+    }
+
+    /**
+     * Count transactions on a date, each with its split transaction and the other parts, then
+     * check the alerts when one of them enters the current month.
+     *
+     * @param list<array<string, mixed>> $rows The transactions (id, split_of, date): one at least
+     * @param string                     $date The new date (YYYY-MM-DD, checked)
+     * @return int The number of transactions whose date changed, parts included
+     */
+    private static function moveToDate(array $rows, string $date): int
+    {
+        $parents = array_values(array_unique(array_map(fn($row) => (int)($row['split_of'] ?? $row['id']), $rows)));
+        $in = implode(',', array_fill(0, count($parents), '?'));
+        $types = str_repeat('i', count($parents));
+        $updated = Db::execute("UPDATE bank_transaction SET date = ? WHERE id IN ($in) OR split_of IN ($in)",
+            "s$types$types", $date, ...$parents, ...$parents)->affected_rows;
+
         // Moved into the current month: a budget may be exceeded now
         $current = date('Y-m');
-        if (substr($date, 0, 7) === $current && substr((string)$transaction['date'], 0, 7) !== $current) {
+        $months = array_map(fn($row) => substr((string)$row['date'], 0, 7), $rows);
+        if (substr($date, 0, 7) === $current && array_diff($months, [$current]) !== []) {
             BudgetAlert::check();
             InsightAlert::check();
         }
-        return self::withTags([self::manualRow($id)])[0];
+        return (int)$updated;
     }
 
     /**

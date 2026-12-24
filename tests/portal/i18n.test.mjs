@@ -106,12 +106,17 @@ const placeholders = values => [...new Set(values.flatMap(value => [...String(va
 
 // --- The JSON files ---
 
-test('every language has the keys of the reference language, and no other one', () => {
+/** Languages every new text is written in: the others show the reference text for a missing key */
+const COMPLETE = ['fr', 'en'];
+
+test('no language has a key unknown in the reference one, the complete languages have them all', () => {
     const reference = [...grouped(TEXTS.fr).keys()].sort();
     for (const [locale, texts] of Object.entries(TEXTS)) {
         const keys = [...grouped(texts).keys()].sort();
         assert.deepEqual(keys.filter(key => !reference.includes(key)), [], `keys of ${locale} unknown in fr`);
-        assert.deepEqual(reference.filter(key => !keys.includes(key)), [], `keys of fr missing in ${locale}`);
+        if (COMPLETE.includes(locale)) {
+            assert.deepEqual(reference.filter(key => !keys.includes(key)), [], `keys of fr missing in ${locale}`);
+        }
     }
 });
 

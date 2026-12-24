@@ -149,6 +149,9 @@ export function createTransactionModule(getApiService) {
                 deletingSelection: false,
                 // Category of the selected transactions being saved
                 categorizingSelection: false,
+                // Date typed in the selection bar (YYYY-MM-DD), and its change being saved
+                selectionDate: '',
+                movingSelection: false,
 
                 // Recurring series of the month (salary, rent, subscriptions...) and the
                 // filter that shows only their transactions
@@ -755,6 +758,39 @@ export function createTransactionModule(getApiService) {
                     this.showToast(this.apiErrorText(error));
                 } finally {
                     this.categorizingSelection = false;
+                }
+            },
+
+            /**
+             * Counts every selected transaction on the date typed in the selection bar (the
+             * split ones with their parts): the selection ends, and the list, the totals and
+             * the periods are reloaded, the transactions may have left the month shown
+             * @returns {Promise<void>}
+             */
+            async moveSelectedTransactions() {
+                const ids = this.selectedTransactionIds.map(Number);
+                const date = this.selectionDate;
+                if (!ids.length || !isIsoDate(date) || this.movingSelection) {
+                    return;
+                }
+                this.movingSelection = true;
+                try {
+                    await getApiService().setTransactionsDate(ids, date);
+                    for (const transaction of [...this.transactions, ...this.searchResults]) {
+                        if (ids.includes(Number(transaction.id))) {
+                            this.moveTransactionDate(transaction, date);
+                        }
+                    }
+                    this.showToast(this.t('selectionMoved', { count: ids.length, date: this.formatDate(date) }));
+                    this.selectingTransactions = false;
+                    this.selectedTransactionIds = [];
+                    this.selectionDate = '';
+                    this.loadPeriods();
+                    this.loadTransactions(this.selectedMonth, this.selectedYear);
+                } catch (error) {
+                    this.showToast(this.apiErrorText(error));
+                } finally {
+                    this.movingSelection = false;
                 }
             },
 

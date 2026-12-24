@@ -394,6 +394,39 @@ test('deletes the selected transactions (#421)', async ({ adminPage: page, api }
     expect(labels).not.toContain('CB RESTAURANT LE PETIT ZINC');
 });
 
+test('counts the selected transactions on one date, in another month (#4)', async ({ adminPage: page, api }) => {
+    const labels = ['CB BOULANGERIE PAUL', 'CB RESTAURANT LE PETIT ZINC'];
+    const { month, year } = currentMonth();
+    const { month: before, year: beforeYear } = currentMonth(1);
+    const date = `${beforeYear}-${String(before).padStart(2, '0')}-01`;
+    const inMonth = async (m, y) => (await (await api.get(`/api/transaction?month=${m}&year=${y}`)).json()).filter(t => labels.includes(t.label));
+    const initial = await inMonth(month, year);
+    await expect(page.locator('.transaction-item')).toHaveCount(6);
+
+    await page.getByRole('button', { name: tr('tagSelect'), exact: true }).click();
+    const bar = page.getByRole('region', { name: tr('tagSelect') });
+    const apply = bar.getByRole('button', { name: tr('selectionDateApply') });
+    await bar.getByLabel(tr('transactionCountedOn')).fill(date);
+    // A date without a selection: nothing to apply
+    await expect(apply).toBeDisabled();
+    for (const label of labels) {
+        await page.getByLabel(tr('tagSelectTransaction', { label })).check();
+    }
+    await apply.click();
+
+    const shown = new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+    await expect(page.locator('.toast')).toHaveText(tr('selectionMoved', { count: 2, date: shown }));
+    await expect(bar).toHaveCount(0);
+    // They left the month shown
+    await expect(page.locator('.transaction-item')).toHaveCount(4);
+    expect(await inMonth(month, year)).toEqual([]);
+    const moved = (await inMonth(before, beforeYear)).filter(t => initial.some(i => i.id === t.id));
+    expect(moved.map(t => t.date)).toEqual([date, date]);
+    // The real dates of the bank are kept
+    const realDates = list => Object.fromEntries(list.map(t => [t.id, t.rdate]));
+    expect(realDates(moved)).toEqual(realDates(initial));
+});
+
 test('changes the category of the selected transactions from one of them, and checks them', async ({ adminPage: page, api }) => {
     await page.getByRole('button', { name: tr('tagSelect'), exact: true }).click();
     const bar = page.getByRole('region', { name: tr('tagSelect') });

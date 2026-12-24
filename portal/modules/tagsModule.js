@@ -638,6 +638,7 @@ export function createTagsModule(getApiService) {
                 this.selectingTransactions = !this.selectingTransactions;
                 this.selectedTransactionIds = [];
                 this.selectionTag = '';
+                this.selectionDate = '';
             },
 
             /**
