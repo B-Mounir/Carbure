@@ -86,6 +86,20 @@ class BudgetAlertTest extends DatabaseTestCase
         $this->assertSame([], FakePushRelay::requests());
     }
 
+    public function testTransactionsMovedTogetherIntoTheMonthAreChecked()
+    {
+        $this->loginAs(self::USER);
+        $this->subscribe(self::ADMIN, true, false);
+        // Supermarché: 80 € this month, 130 € counted in 2020
+        $this->spend(2, -130);
+        $id = (int)Db::queryOne("SELECT MAX(id) AS id FROM bank_transaction", "")['id'];
+        Transaction::updateDates([$id], '2020-01-10');
+        $this->assertSame(0, $this->alerts());
+
+        Transaction::updateDates([$id], $this->day(0));
+        $this->assertSame(1, $this->alerts());
+    }
+
     public function testAlertedAgainWhenTheBudgetIsRaisedAndReached()
     {
         $this->subscribe(self::ADMIN, true, false);

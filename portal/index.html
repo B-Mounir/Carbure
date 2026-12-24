@@ -772,7 +772,7 @@
                                     </button>
                                 </div>
                             </section>
-                            <!-- Selection of transactions: one tag added to all of them, or all of them deleted; their
+                            <!-- Selection of transactions: one tag added to all of them, one date they are counted on, or all of them deleted; their
                                  category changes from the picker of one of them, in the list -->
                             <div v-if="selectingTransactions && !isViewer" class="tag-selection-bar" role="region" :aria-label="t('tagSelect')">
                                 <span class="tag-selection-count" aria-live="polite">{{ t('tagSelected', { count: selectedTransactionIds.length }) }}</span>
@@ -787,6 +787,15 @@
                                 <button type="button" class="btn-manual-add selection-apply" @click="tagSelectedTransactions(selectionTag)"
                                         :disabled="!selectionTag || selectedTransactionIds.length === 0">
                                     <span class="material-icons" aria-hidden="true">sell</span>{{ t('tagApply') }}
+                                </button>
+                                <!-- One date the whole selection is counted on -->
+                                <span class="selection-date">
+                                    <label for="selection-date">{{ t('transactionCountedOn') }}</label>
+                                    <input id="selection-date" type="date" v-model="selectionDate" :title="t('transactionCountedOnHelp')" />
+                                </span>
+                                <button type="button" class="btn-manual-add selection-date-apply" @click="moveSelectedTransactions"
+                                        :disabled="!selectionDate || movingSelection || selectedTransactionIds.length === 0">
+                                    <span class="material-icons" aria-hidden="true">event</span>{{ t('selectionDateApply') }}
                                 </button>
                                 <button type="button" class="btn-danger selection-delete" @click="deleteSelectedTransactions"
                                         :disabled="deletingSelection || selectedTransactionIds.length === 0">

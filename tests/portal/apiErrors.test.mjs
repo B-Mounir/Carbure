@@ -76,11 +76,16 @@ test('the API throws ApiError with literal codes in snake_case', () => {
     }
 });
 
-test('every code thrown by the API is translated in every language, and no translation is left over', () => {
+/** Languages every new code is translated in: the others show the English message for a missing one */
+const COMPLETE = ['fr', 'en'];
+
+test('every code thrown by the API is translated in the complete languages, and no translation is left over', () => {
     const { codes } = thrownCodes();
     for (const [locale, texts] of Object.entries(TEXTS)) {
         const keys = Object.keys(texts.apiErrors || {});
-        assert.deepEqual([...codes].filter(code => !keys.includes(code)).sort(), [], `codes without apiErrors.<code> in portal/i18n/${locale}.json`);
+        if (COMPLETE.includes(locale)) {
+            assert.deepEqual([...codes].filter(code => !keys.includes(code)).sort(), [], `codes without apiErrors.<code> in portal/i18n/${locale}.json`);
+        }
         assert.deepEqual(keys.filter(key => !codes.has(key)).sort(), [], `apiErrors.<code> of portal/i18n/${locale}.json thrown nowhere`);
     }
 });

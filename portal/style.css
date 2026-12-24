@@ -10015,6 +10015,24 @@ button.is-busy:not(.btn-confirm-danger):hover {
     margin-top: 0;
 }
 
+/* Date the selection is counted on */
+.tag-selection-bar .selection-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.tag-selection-bar .selection-date input {
+    padding: 6px 10px;
+    font: inherit;
+    color: var(--text-primary);
+    background: var(--surface);
+    border: 1px solid var(--text-secondary);
+    border-radius: 8px;
+}
+
 /* Deletion of the selection: at the end of the bar */
 .tag-selection-bar .selection-delete {
     margin-left: auto;

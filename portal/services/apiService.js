@@ -830,6 +830,19 @@ export function createApiService(baseUrl, authenticated = false, onUnauthorized 
     }
 
     /**
+     * Changes the date several transactions are counted on at once, all or none
+     * @param {Array<number>} ids - Transaction ids
+     * @param {string} date - New date of all of them (YYYY-MM-DD)
+     * @returns {Promise<{updated: number}>}
+     */
+    async function setTransactionsDate(ids, date) {
+        return request(`${baseUrl}/transaction/dates`, {
+            method: 'PUT',
+            body: JSON.stringify({ ids, date })
+        }, 'Failed to change the date of the transactions');
+    }
+
+    /**
      * Sets the free-text comment of a transaction
      * @param {number} id - Transaction id
      * @param {string} comment - The comment (500 characters at most), '' removes it
@@ -1836,6 +1849,7 @@ export function createApiService(baseUrl, authenticated = false, onUnauthorized 
         deleteCategory,
         setTransactionCategory,
         setTransactionsCategory,
+        setTransactionsDate,
         setTransactionDate,
         setTransactionComment,
         splitTransaction,

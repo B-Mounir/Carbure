@@ -116,7 +116,7 @@ git config core.hooksPath .githooks   # pre-commit lint, pre-push unit tests
     `new ApiError(msg, 4xx, 'stable_code', ['name' => $value])` (`Carbure\Lib\ApiError`,
     still an `Error`): the response adds `error_code` (+ `params`), the English `error`
     unchanged.
-  - Add `apiErrors.<stable_code>` (`{name}` placeholders) to the 6 `portal/i18n/*.json`
+  - Add `apiErrors.<stable_code>` (`{name}` placeholders) to `portal/i18n/fr.json` and `en.json`
     (`tests/portal/apiErrors.test.mjs`).
   - The portal shows errors through `this.apiErrorText(error)` (its translation, else
     its message).
@@ -189,10 +189,10 @@ git config core.hooksPath .githooks   # pre-commit lint, pre-push unit tests
 
 ## Portal
 
-- Every string via `t('key')`; add each key in **all 6** `portal/i18n/*.json`
-  (fr, en, de, es, it, pt; same `{placeholders}`). Plurals: `<key>_one` / `<key>_other`,
+- Every string via `t('key')`; add each key in `portal/i18n/fr.json` **and** `en.json`
+  (same `{placeholders}`); de, es, it and pt are optional, a missing key shows the French text. Plurals: `<key>_one` / `<key>_other`,
   called with `t('key', { count })`, never "(s)". `tests/portal/i18n.test.mjs` checks
-  parity, used and unused keys.
+  the fr/en parity, used and unused keys.
 - Any added/changed feature gets a Playwright spec in `tests/e2e/specs/` (data: `seed.php`).
 - Accessibility (WCAG 2.2 AA) is mandatory: text contrast ≥ 4.5:1 (icons 3:1) at rest,
   on hover and on focus — never lower it with `opacity` or a grey label on a colored

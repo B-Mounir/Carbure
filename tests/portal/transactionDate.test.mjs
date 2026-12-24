@@ -93,3 +93,57 @@ test('an error of the API is shown and keeps the date of the list', async () => 
     assert.deepEqual(context.reloads, []);
     assert.equal(context.savingTransaction, false);
 });
+
+test('setTransactionsDate sends PUT /transaction/dates', async () => {
+    const calls = mockFetch(() => json({ updated: 2 }));
+    const api = createApiService('https://carbure.example.com/api', 'jwt-token');
+    assert.deepEqual(await api.setTransactionsDate([1, 2], '2026-11-01'), { updated: 2 });
+    assert.match(calls[0].url, /\/transaction\/dates$/);
+    assert.equal(calls[0].options.method, 'PUT');
+    assert.deepEqual(JSON.parse(calls[0].options.body), { ids: [1, 2], date: '2026-11-01' });
+});
+
+/** The context of the list, transactions selected and a date typed in the selection bar */
+function selectionContext(api, ids, date) {
+    const context = detailContext(api);
+    return Object.assign(context, {
+        transactionDetail: null, selectingTransactions: true, selectedTransactionIds: ids, selectionDate: date,
+        searchResults: [{ ...OTHER }],
+        formatDate: day => day.split('-').reverse().join('/'),
+        t: (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key),
+    });
+}
+
+test('moveSelectedTransactions counts the selection on one date, ends it and reloads', async () => {
+    const sent = [];
+    const context = selectionContext({ setTransactionsDate: async (ids, date) => { sent.push([ids, date]); } }, [9, 2], '2026-11-01');
+    await context.moveSelectedTransactions();
+
+    assert.deepEqual(sent, [[[9, 2], '2026-11-01']]);
+    // The part takes its split transaction along; the search results follow too
+    assert.deepEqual(context.transactions.map(t => t.date), ['2026-11-01', '2026-11-01', '2026-11-01']);
+    assert.equal(context.searchResults[0].date, '2026-11-01');
+    assert.deepEqual([context.selectingTransactions, context.selectedTransactionIds, context.selectionDate], [false, [], '']);
+    assert.deepEqual(context.toasts, ['selectionMoved {"count":2,"date":"01/11/2026"}']);
+    assert.deepEqual(context.reloads, ['periods', 'transactions 10/2026']);
+    assert.equal(context.movingSelection, false);
+});
+
+test('moveSelectedTransactions sends nothing without a selection or a valid date', async () => {
+    const api = { setTransactionsDate: async () => assert.fail('dates sent') };
+    await selectionContext(api, [], '2026-11-01').moveSelectedTransactions();
+    await selectionContext(api, [1], '').moveSelectedTransactions();
+    const saving = selectionContext(api, [1], '2026-11-01');
+    saving.movingSelection = true;
+    await saving.moveSelectedTransactions();
+});
+
+test('a refused bulk date keeps the selection, its date and the list', async () => {
+    const context = selectionContext({ setTransactionsDate: async () => { throw new Error('Transaction not found'); } }, [1], '2026-11-01');
+    await context.moveSelectedTransactions();
+    assert.deepEqual(context.toasts, ['Transaction not found']);
+    assert.deepEqual([context.selectingTransactions, context.selectedTransactionIds, context.selectionDate], [true, [1], '2026-11-01']);
+    assert.equal(context.transactions[0].date, '2026-10-02');
+    assert.deepEqual(context.reloads, []);
+    assert.equal(context.movingSelection, false);
+});

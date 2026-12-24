@@ -147,4 +147,61 @@ class TransactionDateTest extends DatabaseTestCase
         $this->assertEqualsWithDelta($before - 5, array_sum(array_column(Transaction::get(), 'amount')), 0.001);
         $this->assertSame([], Transaction::get(1, 2020));
     }
+
+    public function testMovesSeveralTransactionsToTheSameDate()
+    {
+        $this->loginAs(self::USER);
+        $u1 = (int)$this->row('u1')['id'];
+        $u3 = (int)$this->row('u3')['id'];
+        $date = date('Y-m-d', strtotime($this->day(0) . ' +1 month'));
+        $before = $this->row('u3');
+
+        // Ids sent as numbers or strings, one of them twice
+        $this->assertSame(['updated' => 2], Transaction::updateDates([$u1, (string)$u3, $u3], $date));
+
+        $this->assertSame([$date, $date], [$this->row('u1')['date'], $this->row('u3')['date']]);
+        // Only the counted date changes: the real date of the bank and the rest are kept
+        $this->assertSame(['date' => $date] + $before, ['date' => $date] + $this->row('u3'));
+        $this->assertSame($this->day(2), $this->row('u2')['date']);
+        // Already on this date: nothing changed
+        $this->assertSame(['updated' => 0], Transaction::updateDates([$u1], $date));
+    }
+
+    public function testTheBulkChangeMovesASplitTransactionWithItsParts()
+    {
+        $this->loginAs(self::USER);
+        $id = (int)$this->row('u1')['id'];
+        $rows = Transaction::split($id, [['category' => 1, 'amount' => '-30'], ['category' => 3, 'amount' => '-20']]);
+
+        // Only one part is selected: its transaction and the other part follow it
+        $this->assertSame(['updated' => 3], Transaction::updateDates([(int)$rows[1]['id']], $this->previousMonth()));
+
+        $this->assertEquals(3, Db::queryOne("SELECT COUNT(*) AS n FROM bank_transaction WHERE (id = ? OR split_of = ?) AND date = ? AND rdate = ?",
+            "iiss", $id, $id, $this->previousMonth(), $this->day(1))['n']);
+        $this->assertSame($this->day(2), $this->row('u2')['date']);
+    }
+
+    public function testTheBulkChangeRefusesAnInvalidSelectionOrDate()
+    {
+        $this->loginAs(self::USER);
+        $id = (int)$this->row('u1')['id'];
+
+        $this->assertApiError('tag_selection_limit', fn() => Transaction::updateDates([], $this->day(4)));
+        $this->assertApiError('tag_selection_limit', fn() => Transaction::updateDates(range(1, 501), $this->day(4)));
+        $this->assertApiError('transaction_date_invalid', fn() => Transaction::updateDates([$id], '2026-02-30'));
+        // An unknown transaction: none is moved
+        $this->assertApiError('transaction_not_found', fn() => Transaction::updateDates([$id, 999999], $this->day(4)));
+        $this->assertSame($this->day(1), $this->row('u1')['date']);
+    }
+
+    public function testTheBulkRouteBumpsTheTransactionsMarker()
+    {
+        $this->loginAs(self::USER);
+        $id = $this->row('u4')['id'];
+
+        $saved = json_decode($this->callRoute('PUT', '/transaction/dates', ['ids' => [$id], 'date' => $this->day(10)]), true);
+
+        $this->assertSame(['updated' => 1], $saved);
+        $this->assertSame(1, json_decode($this->callRoute('GET', '/changes'), true)['transactions']['version']);
+    }
 }

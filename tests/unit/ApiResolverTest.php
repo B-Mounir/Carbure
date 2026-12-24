@@ -222,6 +222,7 @@ class ApiResolverTest extends TestCase
         'PUT /transaction/category' => 'user',
         'PUT /transaction/comment' => 'user',
         'PUT /transaction/date' => 'user',
+        'PUT /transaction/dates' => 'user',
         'PUT /transaction/pointed' => 'user',
         'PUT /transaction/split' => 'user',
         'PUT /transaction/tags' => 'user',
