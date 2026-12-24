@@ -7,6 +7,7 @@
  * @module transactionModule
  */
 
+import { monthlyOverview } from './monthlyOverview.js';
 import { withSplitParts } from './splitModule.js';
 import { MAX_TAG_SELECTION } from './tagsModule.js';
 import { EMPTY_FILTERS, isSearchText, searchParams } from './searchModule.js';
@@ -182,6 +183,10 @@ export function createTransactionModule(getApiService) {
         },
 
         computed: {
+            overview() {
+                return monthlyOverview(this.transactions, this.ruleCategories);
+            },
+
             /**
              * Checks if a search is active: 2 characters minimum, or a criterion of the
              * advanced search

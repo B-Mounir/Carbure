@@ -1,5 +1,9 @@
 {
     "appTitle": "Carbure",
+    "overviewTitle": "Panoramica",
+    "monthlyNet": "Flusso netto mensile",
+    "monthlyDebits": "Addebiti per categoria",
+    "remainingCategories": "Altre categorie",
     "tabTransactions": "Transazioni",
     "tabBudget": "Budget",
     "tabInsights": "Insight",

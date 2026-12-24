@@ -24,6 +24,7 @@
     
     <!-- External CSS -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="premium.css">
     
     <!-- Vue.js 3 -->
     <script src="vendor/vue.global.prod.js"></script>
@@ -333,6 +334,7 @@
                     <span class="app-title">{{ t('appTitle') }}</span>
                 </a>
             </h1>
+            <strong v-if="activeTab === 'transactions'" class="overview-title">{{ t('overviewTitle') }}</strong>
             <div class="header-actions">
                 <!-- Period of the tabs: month and year -->
                 <div class="header-period" role="group" :aria-label="t('periodLabel')">
@@ -608,6 +610,42 @@
                     </div>
 
                     <template v-else-if="transactions.length > 0 || isSearching">
+                        <div v-if="!isSearching" class="monthly-overview">
+                            <section class="monthly-flow">
+                                <h2>{{ t('monthlyNet') }}</h2>
+                                <strong>{{ formatAmount(overview.net) }} {{ currencySymbol }}</strong>
+                                <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="flow-fill" x2="0" y2="1">
+                                            <stop stop-color="currentColor" stop-opacity=".3"/>
+                                            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <polygon :points="'0,100 ' + overview.points + ' 400,100'" fill="url(#flow-fill)"/>
+                                    <polyline :points="overview.points" fill="none" stroke="currentColor"
+                                              stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                                </svg>
+                                <div class="flow-totals">
+                                    <span>{{ t('trendsCredit') }}<b class="positive">{{ formatAmount(overview.credit) }} {{ currencySymbol }}</b></span>
+                                    <span>{{ t('trendsDebit') }}<b>{{ formatAmount(overview.debit) }} {{ currencySymbol }}</b></span>
+                                </div>
+                            </section>
+                            <section class="debit-card">
+                                <h2>{{ t('monthlyDebits') }}</h2>
+                                <div class="debit-body">
+                                    <div class="debit-ring" :style="{ backgroundImage: overview.ring }" aria-hidden="true">
+                                        <span class="material-icons">pie_chart</span>
+                                    </div>
+                                    <ul>
+                                        <li v-for="(slice, i) in overview.slices" :key="slice.id">
+                                            <i :style="{ background: 'var(--slice-' + i + ')' }"></i>
+                                            <span>{{ slice.id === -1 ? t('remainingCategories') : slice.name || t('uncategorized') }}</span>
+                                            <b>{{ formatAmount(slice.value / 100) }} {{ currencySymbol }}</b>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </section>
+                        </div>
                         <!-- Search by label, the advanced search inside the field -->
                         <div class="transaction-search transaction-search-main" role="search">
                             <span class="material-icons" aria-hidden="true">search</span>

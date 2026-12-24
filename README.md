@@ -40,6 +40,7 @@
 
 ## Features
 
+- **Monthly overview** in Transactions with cumulative net flow and debits by category, including transfers.
 - 🔄 **No typing**: transactions arrive every day from your bank, directly through
   [woob](https://woob.tech/), with no aggregator; or import your statements (OFX, QIF, CSV,
   CAMT.053).

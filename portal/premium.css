@@ -1,0 +1,159 @@
+/* Portal skin. Keep the existing phone navigation and tab permissions. */
+:root {
+    --primary-color: #805412;
+    --primary-dark: #61400d;
+    --primary-light: #fae4b7;
+    --text-primary: #202125;
+    --text-secondary: #61636c;
+    --background: #f6f5f2;
+    --divider: #e6e5e1;
+    --success-color: #087354;
+    --hover-surface: #edeae4;
+    --gold: #efc06e;
+    --curve: #ad7416;
+    --rail: #17181c;
+}
+[data-theme="dark"] {
+    --primary-color: #efc06e;
+    --primary-dark: #f6d79d;
+    --primary-light: #503c21;
+    --text-primary: #faf9f6;
+    --text-secondary: #b7b7bf;
+    --background: #111215;
+    --surface: #1d1e22;
+    --divider: #35363c;
+    --success-color: #74dfba;
+    --hover-surface: #303136;
+    --curve: var(--gold);
+}
+:root, [data-theme="dark"] {
+    --page-background: var(--background);
+    --page-chip: var(--surface);
+    --footer-background: var(--surface);
+    --footer-text: var(--text-secondary);
+    --shadow-1: 0 0 0 1px var(--divider);
+    --shadow-2: 0 0 0 1px var(--divider), 0 4px 12px #11111104;
+}
+body { font-variant-numeric: tabular-nums; }
+.header { padding: 14px 20px; margin-bottom: 18px; backdrop-filter: none; }
+.header h1 { font-size: 24px; font-weight: 700; letter-spacing: -.8px; }
+.header .app-logo { width: 34px; height: 34px; }
+.transactions-header h2 { font-size: 21px; letter-spacing: -.5px; }
+.transactions-header { padding: 18px 22px; }
+.account-balances { margin-bottom: 16px; }
+.monthly-overview {
+    --slice-0: #e7b45b;
+    --slice-1: #70b6a1;
+    --slice-2: #839ee6;
+    --slice-3: #bc91cc;
+    --slice-4: #df896c;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+}
+.monthly-overview section {
+    background: var(--surface);
+    padding: clamp(16px, 2vw, 26px);
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-2);
+    overflow-wrap: anywhere;
+}
+.monthly-overview h2 { font-size: 16px; font-weight: 500; letter-spacing: -.2px; }
+.monthly-flow strong { display: block; font-size: clamp(26px, 3vw, 38px); letter-spacing: -1px; }
+.monthly-flow svg { width: 100%; height: 92px; color: var(--curve); display: block; margin: 8px 0 12px; }
+.flow-totals { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); }
+.flow-totals span { flex: 1; }
+.flow-totals b { display: block; color: var(--text-primary); font-size: 16px; }
+.flow-totals b.positive { color: var(--success-color); }
+.debit-card { container-type: inline-size; display: flex; flex-direction: column; }
+.debit-body { display: flex; flex: 1; gap: 6%; align-items: center; margin-top: 12px; }
+.debit-ring {
+    background: var(--background);
+    width: 31%;
+    max-width: 156px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+.debit-ring span {
+    display: grid;
+    place-items: center;
+    width: 76%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text-secondary);
+}
+.debit-body ul { list-style: none; flex: 1; min-width: 0; }
+.debit-body li { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 14px; }
+.debit-body li + li { border-top: 1px solid var(--divider); }
+.debit-body i { flex: 0 0 9px; height: 9px; border-radius: 50%; }
+.debit-body b { margin-left: auto; font-weight: 500; }
+@container (max-width: 345px) {
+    .debit-ring { display: none; }
+}
+@media (min-width: 1050px) {
+    body:has(.header) { padding: 22px 28px 24px 252px; }
+    .header { justify-content: flex-end; background: none; box-shadow: none; padding: 0; }
+    .header h1 { position: fixed; top: 0; left: 0; width: 224px; background: var(--rail); height: 88px; padding-left: 24px; z-index: 20; }
+    .header .app-home { color: #fff; gap: 12px; }
+    .header .app-logo { display: none; }
+    .header .app-home::before {
+        content: "";
+        width: 29px;
+        height: 24px;
+        background: repeating-linear-gradient(90deg, var(--gold) 0 7px, transparent 7px 11px);
+        transform: skew(-23deg);
+    }
+    .tabs {
+        position: fixed;
+        inset: 88px auto 0 0;
+        z-index: 20;
+        width: 224px;
+        background: var(--rail);
+        padding: 10px 14px 28px;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        flex-flow: column nowrap;
+        gap: 5px;
+        overflow-y: auto;
+    }
+    .tabs .tab-button {
+        color: #d3d4db;
+        padding: 14px;
+        justify-content: flex-start;
+        gap: 13px;
+        white-space: normal;
+        text-align: left;
+        transform: none;
+        box-shadow: none;
+    }
+    .tabs .tab-button:hover { background: #28292e; color: white; }
+    .tabs .tab-button.active { background: #393023; color: #ffda93; font-weight: 700; }
+    .tabs .tab-button::before { display: none; }
+    .tabs .tab-button:focus-visible, .header .app-home:focus-visible { outline: 2px solid var(--gold); }
+}
+@media (max-width: 768px) {
+    .header { padding: 8px; margin-bottom: 12px; }
+    .header .app-logo { width: 28px; height: 28px; }
+    .monthly-overview { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .monthly-flow svg { height: 60px; }
+    .transactions-header { padding: 14px; }
+}
+.account-balances-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+@media (min-width: 769px) {
+    .account-balances:has(li:only-child) { display: flex; align-items: center; gap: 24px; padding-block: 10px; }
+    .account-balances:has(li:only-child) h2 { margin: 0; }
+    .account-balances-list:has(li:only-child) { flex: 1; }
+    .account-balance:only-child { background: transparent; border: 0; }
+    .transactions-list .transaction-item { padding-block: 14px; }
+}
+@media (min-width: 1050px) {
+    .header .overview-title { font-size: 24px; letter-spacing: -.8px; margin-right: auto; }
+}
+@media (max-width: 1049px) {
+    .overview-title { display: none; }
+}
