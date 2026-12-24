@@ -200,3 +200,98 @@ body { font-variant-numeric: tabular-nums; }
     .overview-heading h2 { font-size: 15px; }
     .overview-heading button { padding-inline: 3px; }
 }
+
+/* Transactions */
+.ledger .transaction-search-main {
+    border-radius: 15px;
+    padding: 6px 10px 6px 18px;
+    gap: 12px;
+}
+.ledger .transaction-search-main > .material-icons { color: var(--primary-color); }
+.ledger .transaction-search-main .btn-advanced-search {
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--primary-color);
+}
+.ledger .transaction-search-main .btn-advanced-search.active {
+    background: var(--primary-color);
+    color: var(--on-accent);
+}
+.ledger .transactions-header { background: var(--surface); }
+.ledger .transaction-count { background: transparent; padding: 0; font-size: 13px; }
+.ledger .transactions-toolbar .btn-secondary {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+}
+.ledger .transactions-toolbar .btn-secondary:hover,
+.ledger .transactions-toolbar .btn-select[aria-pressed="true"] {
+    background: var(--hover-surface);
+    color: var(--text-primary);
+    border-color: var(--primary-color);
+}
+.ledger .transactions-toolbar .btn-add-icon {
+    background: var(--gold);
+    color: #231b0e;
+    border-radius: 12px;
+    box-shadow: none;
+}
+.ledger .transactions-toolbar .btn-add-icon:hover { background: #f9d28d; }
+.ledger .recurring-bar { background: color-mix(in srgb, var(--gold) 9%, var(--surface)); }
+.ledger .ledger-date {
+    margin: 0;
+    padding: 12px 24px;
+    background: var(--background);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--divider);
+}
+.ledger .transaction-item { cursor: default; }
+.ledger .transaction-item:hover,
+.ledger .transaction-item:focus-within,
+.ledger .transaction-item:has(.transaction-select:checked) {
+    background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+}
+.ledger .transaction-item:hover::before,
+.ledger .transaction-item:has(.transaction-select:checked)::before {
+    background: var(--gold);
+    width: 3px;
+    opacity: 1;
+}
+.ledger .transaction-icon { border-radius: 13px; }
+.ledger .transaction-item:hover .transaction-icon { transform: none; }
+.ledger .transaction-date { gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.ledger .category-chip {
+    border: 0;
+    background: var(--background);
+    color: var(--text-primary);
+    padding: 5px 11px;
+    font-weight: 500;
+}
+.ledger .category-picker.compact .category-picker-button {
+    border: 1px dashed var(--primary-color);
+    border-radius: 9px;
+}
+.ledger .transaction-amount.negative { color: var(--text-primary); }
+.ledger .transaction-amount.positive::before { content: "+"; }
+@media (min-width: 769px) {
+    .ledger .transactions-header { padding: 20px 24px; gap: 14px; }
+    .ledger .transactions-toolbar { flex: 1; gap: 12px; }
+    .ledger .transaction-count { margin-right: auto; }
+    .ledger .transactions-toolbar button { min-height: 40px; }
+    .ledger .transactions-toolbar .btn-add-icon { width: 42px; height: 42px; }
+    .ledger .transactions-list { max-height: none; overflow: visible; }
+    .ledger .transaction-item { gap: 16px; padding: 16px 24px; }
+    .ledger .transaction-icon { width: 42px; height: 42px; }
+    .ledger .transaction-label { font-size: 15px; margin-bottom: 4px; }
+    .ledger .transaction-category { width: clamp(150px, 16vw, 240px); }
+    .ledger .transaction-amount { min-width: 125px; font-size: 16px; font-weight: 600; }
+}
+@media (max-width: 768px) {
+    .ledger .transactions-toolbar .btn-add-icon { top: 14px; right: 14px; }
+    .ledger .ledger-date { padding: 9px 14px; }
+    .ledger .transactions-list .transaction-item { padding: 13px 10px; }
+    .ledger .category-chip { padding: 3px 8px; }
+}

@@ -7,6 +7,8 @@ const row = (page, label) => page.locator('.transaction-item').filter({ hasText:
 
 test('lists the transactions of the month under the search bar (#413)', async ({ adminPage: page }) => {
     await expect(page.locator('.transaction-item')).toHaveCount(6);
+    await expect(page.locator('.ledger-date').first()).toBeVisible();
+    await expect(page.locator('.ledger-date + .transaction-item').first()).toBeVisible();
     await expect(page.locator('.transaction-count')).toHaveText(tr('transactionCount', { count: 6 }));
 
     // No figures of the month above the list: the search bar in their place, with its advanced search

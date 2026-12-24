@@ -677,7 +677,7 @@
                         </section>
                     </div>
                 </div>
-                <div v-else-if="activeTab === 'transactions'" key="transactions" class="tab-panel">
+                <div v-else-if="activeTab === 'transactions'" key="transactions" class="tab-panel ledger">
                     <div v-if="loadingTransactions" class="loading">
                         <div class="material-icons" aria-hidden="true">refresh</div>
                         <p>{{ t('loadingMessage') }}</p>
@@ -828,71 +828,77 @@
                                 {{ isSearching ? t('noSearchResults') : recurringOnly ? t('noRecurringReceived') : uncategorizedOnly ? t('allCategorized') : t('allChecked') }}
                             </div>
                             <div class="transactions-list">
-                                <div v-for="transaction in displayedTransactions" :key="transaction.id" class="transaction-item"
-                                     :class="{ unchecked: !Number(transaction.pointed), 'transaction-split-part': transaction.split_of != null }">
-                                    <input v-if="selectingTransactions" type="checkbox" class="transaction-select"
-                                           :checked="selectedTransactionIds.includes(Number(transaction.id))" @change="toggleSelectedTransaction(transaction)"
-                                           :aria-label="t('tagSelectTransaction', { label: transaction.label })" />
-                                    <!-- A read-only member sees the state only, nothing to click -->
-                                    <button v-if="!isViewer" class="transaction-check" @click="toggleTransactionPointed(transaction)"
-                                            :class="{ checked: Number(transaction.pointed) }"
-                                            :title="Number(transaction.pointed) ? t('uncheckTransaction') : t('checkTransaction')"
-                                            :aria-pressed="Number(transaction.pointed) ? 'true' : 'false'" :aria-label="Number(transaction.pointed) ? t('uncheckTransaction') : t('checkTransaction')">
-                                        <span class="material-icons" aria-hidden="true">{{ Number(transaction.pointed) ? 'check_circle' : 'radio_button_unchecked' }}</span>
-                                    </button>
-                                    <span v-else class="transaction-check transaction-check-static" :class="{ checked: Number(transaction.pointed) }" role="img"
-                                          :aria-label="Number(transaction.pointed) ? t('transactionChecked') : t('transactionNotChecked')" :title="Number(transaction.pointed) ? t('transactionChecked') : t('transactionNotChecked')">
-                                        <span class="material-icons" aria-hidden="true">{{ Number(transaction.pointed) ? 'check_circle' : 'radio_button_unchecked' }}</span>
-                                    </span>
-                                    <div class="transaction-icon" :class="transactionCategory(transaction) ? '' : 'type-' + transaction.type" :style="transactionIconStyle(transaction)">
-                                        <span class="material-icons" aria-hidden="true">{{ transactionIcon(transaction) }}</span>
-                                    </div>
-                                    <!-- Named by its content (WCAG 2.5.3 Label in Name): the visible text, after a hidden prefix -->
-                                    <div class="transaction-details transaction-open" role="button" tabindex="0"
-                                         @click="openTransactionModal(transaction)" @keydown.enter.prevent="openTransactionModal(transaction)" @keydown.space.prevent="openTransactionModal(transaction)">
-                                        <span class="visually-hidden">{{ t('transactionDetail') }} : </span>
-                                        <div class="transaction-label">{{ transaction.label }}</div>
-                                        <div class="transaction-date">
-                                            {{ formatDate(transaction.rdate || transaction.date) }}
-                                            <span v-if="isRecurring(transaction)" class="recurring-badge" :title="t('recurringBadgeTitle')">
-                                                <span class="material-icons" aria-hidden="true">autorenew</span>{{ t('recurringBadge') }}
-                                            </span>
-                                            <span v-if="transaction.split_of != null" class="split-badge">
-                                                <span class="material-icons" aria-hidden="true">call_split</span>{{ t('splitPartBadge') }}
-                                            </span>
-                                            <span v-else-if="transactionParts(transaction).length" class="split-badge">
-                                                <span class="material-icons" aria-hidden="true">call_split</span>{{ t('splitBankAmount', { amount: formatAmount(transactionBankAmount(transaction)) + ' ' + currencySymbol }) }}
-                                            </span>
-                                            <span v-if="transaction.scam" class="scam-badge" :title="t('scamBadgeTitle')">
-                                                <span class="material-icons" aria-hidden="true">report</span>{{ t('scamBadge') }}
-                                            </span>
+                                <template v-for="(transaction, index) in displayedTransactions" :key="transaction.id">
+                                    <h3 v-if="index === 0 || (transaction.rdate || transaction.date) !== (displayedTransactions[index - 1].rdate || displayedTransactions[index - 1].date)"
+                                        class="ledger-date">
+                                        {{ formatDate(transaction.rdate || transaction.date) }}
+                                    </h3>
+                                    <div class="transaction-item"
+                                         :class="{ unchecked: !Number(transaction.pointed), 'transaction-split-part': transaction.split_of != null }">
+                                        <input v-if="selectingTransactions" type="checkbox" class="transaction-select"
+                                               :checked="selectedTransactionIds.includes(Number(transaction.id))" @change="toggleSelectedTransaction(transaction)"
+                                               :aria-label="t('tagSelectTransaction', { label: transaction.label })" />
+                                        <!-- A read-only member sees the state only, nothing to click -->
+                                        <button v-if="!isViewer" class="transaction-check" @click="toggleTransactionPointed(transaction)"
+                                                :class="{ checked: Number(transaction.pointed) }"
+                                                :title="Number(transaction.pointed) ? t('uncheckTransaction') : t('checkTransaction')"
+                                                :aria-pressed="Number(transaction.pointed) ? 'true' : 'false'" :aria-label="Number(transaction.pointed) ? t('uncheckTransaction') : t('checkTransaction')">
+                                            <span class="material-icons" aria-hidden="true">{{ Number(transaction.pointed) ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                                        </button>
+                                        <span v-else class="transaction-check transaction-check-static" :class="{ checked: Number(transaction.pointed) }" role="img"
+                                              :aria-label="Number(transaction.pointed) ? t('transactionChecked') : t('transactionNotChecked')" :title="Number(transaction.pointed) ? t('transactionChecked') : t('transactionNotChecked')">
+                                            <span class="material-icons" aria-hidden="true">{{ Number(transaction.pointed) ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                                        </span>
+                                        <div class="transaction-icon" :class="transactionCategory(transaction) ? '' : 'type-' + transaction.type" :style="transactionIconStyle(transaction)">
+                                            <span class="material-icons" aria-hidden="true">{{ transactionIcon(transaction) }}</span>
                                         </div>
-                                        <p v-if="transaction.comment" class="transaction-comment" :title="transaction.comment">
-                                            <span class="material-icons" aria-hidden="true">chat_bubble_outline</span>
-                                            <span class="visually-hidden">{{ t('transactionComment') }}: </span>{{ transaction.comment }}
-                                        </p>
-                                        <div v-if="transaction.tags && transaction.tags.length" class="transaction-tags">
-                                            <span v-for="tag in transactionTags(transaction)" :key="tag.id" class="tag-chip">
-                                                <span class="tag-dot" :style="{ background: categoryColor(tag) }" aria-hidden="true"></span><span class="tag-chip-name">#{{ tag.name }}</span>
-                                            </span>
+                                        <!-- Named by its content (WCAG 2.5.3 Label in Name): the visible text, after a hidden prefix -->
+                                        <div class="transaction-details transaction-open" role="button" tabindex="0"
+                                             @click="openTransactionModal(transaction)" @keydown.enter.prevent="openTransactionModal(transaction)" @keydown.space.prevent="openTransactionModal(transaction)">
+                                            <span class="visually-hidden">{{ t('transactionDetail') }} : </span>
+                                            <div class="transaction-label">{{ transaction.label }}</div>
+                                            <div class="transaction-date">
+                                                {{ accountName(transaction) }}
+                                                <span v-if="isRecurring(transaction)" class="recurring-badge" :title="t('recurringBadgeTitle')">
+                                                    <span class="material-icons" aria-hidden="true">autorenew</span>{{ t('recurringBadge') }}
+                                                </span>
+                                                <span v-if="transaction.split_of != null" class="split-badge">
+                                                    <span class="material-icons" aria-hidden="true">call_split</span>{{ t('splitPartBadge') }}
+                                                </span>
+                                                <span v-else-if="transactionParts(transaction).length" class="split-badge">
+                                                    <span class="material-icons" aria-hidden="true">call_split</span>{{ t('splitBankAmount', { amount: formatAmount(transactionBankAmount(transaction)) + ' ' + currencySymbol }) }}
+                                                </span>
+                                                <span v-if="transaction.scam" class="scam-badge" :title="t('scamBadgeTitle')">
+                                                    <span class="material-icons" aria-hidden="true">report</span>{{ t('scamBadge') }}
+                                                </span>
+                                            </div>
+                                            <p v-if="transaction.comment" class="transaction-comment" :title="transaction.comment">
+                                                <span class="material-icons" aria-hidden="true">chat_bubble_outline</span>
+                                                <span class="visually-hidden">{{ t('transactionComment') }}: </span>{{ transaction.comment }}
+                                            </p>
+                                            <div v-if="transaction.tags && transaction.tags.length" class="transaction-tags">
+                                                <span v-for="tag in transactionTags(transaction)" :key="tag.id" class="tag-chip">
+                                                    <span class="tag-dot" :style="{ background: categoryColor(tag) }" aria-hidden="true"></span><span class="tag-chip-name">#{{ tag.name }}</span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <!-- Selected: its picker changes the category of the whole selection -->
+                                        <div class="transaction-category" :title="selectingTransactions && selectedTransactionIds.includes(Number(transaction.id)) ? t('selectionCategoryHelp', { count: selectedTransactionIds.length }) : null">
+                                            <category-picker leaves-only v-if="selectingTransactions && selectedTransactionIds.includes(Number(transaction.id)) && ruleCategories.length > 0" compact with-default
+                                                             :model-value="isUncategorized(transaction) ? '' : Number(transaction.category)" :categories="ruleCategories" :t="t" :amount="transaction.amount"
+                                                             :placeholder="t('chooseCategory')" :icon-for="categoryIcon" :color-for="categoryColor"
+                                                             @update:model-value="categorizeSelectedTransactions($event)"></category-picker>
+                                            <category-picker leaves-only v-else-if="isUncategorized(transaction) && ruleCategoryOptions.length > 0 && !isViewer" compact
+                                                             model-value="" :categories="ruleCategories" :t="t" :placeholder="t('chooseCategory')" :amount="transaction.amount"
+                                                             :icon-for="categoryIcon" :color-for="categoryColor"
+                                                             @update:model-value="categorizeTransaction(transaction, $event)"></category-picker>
+                                            <span v-else-if="categoryName(transaction)" class="category-chip" :title="categoryName(transaction)">{{ categoryName(transaction) }}</span>
+                                        </div>
+                                        <div class="transaction-amount" :class="transaction.amount >= 0 ? 'positive' : 'negative'">
+                                            {{ formatAmount(transaction.amount) }} {{ currencySymbol }}
                                         </div>
                                     </div>
-                                    <!-- Selected: its picker changes the category of the whole selection -->
-                                    <div class="transaction-category" :title="selectingTransactions && selectedTransactionIds.includes(Number(transaction.id)) ? t('selectionCategoryHelp', { count: selectedTransactionIds.length }) : null">
-                                        <category-picker leaves-only v-if="selectingTransactions && selectedTransactionIds.includes(Number(transaction.id)) && ruleCategories.length > 0" compact with-default
-                                                         :model-value="isUncategorized(transaction) ? '' : Number(transaction.category)" :categories="ruleCategories" :t="t" :amount="transaction.amount"
-                                                         :placeholder="t('chooseCategory')" :icon-for="categoryIcon" :color-for="categoryColor"
-                                                         @update:model-value="categorizeSelectedTransactions($event)"></category-picker>
-                                        <category-picker leaves-only v-else-if="isUncategorized(transaction) && ruleCategoryOptions.length > 0 && !isViewer" compact
-                                                         model-value="" :categories="ruleCategories" :t="t" :placeholder="t('chooseCategory')" :amount="transaction.amount"
-                                                         :icon-for="categoryIcon" :color-for="categoryColor"
-                                                         @update:model-value="categorizeTransaction(transaction, $event)"></category-picker>
-                                        <span v-else-if="categoryName(transaction)" class="category-chip" :title="categoryName(transaction)">{{ categoryName(transaction) }}</span>
-                                    </div>
-                                    <div class="transaction-amount" :class="transaction.amount >= 0 ? 'positive' : 'negative'">
-                                        {{ formatAmount(transaction.amount) }} {{ currencySymbol }}
-                                    </div>
-                                </div>
+                                </template>
                             </div>
                         </div>
                     </template>
