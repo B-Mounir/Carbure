@@ -40,7 +40,7 @@
 
 ## Fonctionnalités
 
-- **Vue d’ensemble mensuelle** dans Transactions avec le flux net cumulé et les débits par catégorie, virements inclus.
+- **Vue d’ensemble mensuelle** à l’accueil avec le flux net cumulé et les débits par catégorie, virements inclus.
 - 🔄 **Zéro saisie** : les opérations arrivent chaque jour de votre banque, en direct avec
   [woob](https://woob.tech/), sans agrégateur ; ou importez vos relevés (OFX, QIF, CSV, CAMT.053).
 - 🏷️ **Catégorisation automatique** par des règles simples (« CARREFOUR → Supermarché »),

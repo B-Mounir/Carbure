@@ -19,6 +19,7 @@ test('the transactions are read, none of them changed', async ({ viewerPage: pag
     expect((await api.put('/api/transaction/tags', { data: { ids: [Number(zinc.id)], add: [Number(tag.id)] } })).ok()).toBeTruthy();
     expect((await api.put('/api/transaction/comment', { data: { id: Number(zinc.id), comment: 'Avec Paul' } })).ok()).toBeTruthy();
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
 
     // Said next to his name
     await expect(page.locator('.read-only-chip')).toHaveText(tr('role_viewer'));

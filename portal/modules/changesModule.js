@@ -20,6 +20,7 @@ export const RELOAD_DELAY = 300;
  * transactions and the budgets; the custom charts of the trends are a setting
  */
 export const TAB_KINDS = {
+    overview: ['transactions', 'categories', 'accounts'],
     transactions: ['transactions', 'categories', 'accounts'],
     budget: ['budgets', 'transactions', 'categories'],
     insights: ['insights', 'transactions', 'budgets', 'categories'],

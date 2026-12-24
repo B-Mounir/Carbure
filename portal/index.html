@@ -334,7 +334,7 @@
                     <span class="app-title">{{ t('appTitle') }}</span>
                 </a>
             </h1>
-            <strong v-if="activeTab === 'transactions'" class="overview-title">{{ t('overviewTitle') }}</strong>
+            <strong v-if="activeTab === 'overview'" class="overview-title">{{ t('overviewTitle') }}</strong>
             <div class="header-actions">
                 <!-- Period of the tabs: month and year -->
                 <div class="header-period" role="group" :aria-label="t('periodLabel')">
@@ -397,6 +397,11 @@
         </div>
 
         <div class="tabs" role="navigation" :aria-label="t('mainNavigation')">
+            <button type="button" class="tab-button" :class="{ active: activeTab === 'overview' }"
+                    :aria-current="activeTab === 'overview' ? 'page' : null" @click="setActiveTab('overview')">
+                <span class="material-icons" aria-hidden="true">dashboard</span>
+                {{ t('overviewTitle') }}
+            </button>
             <button 
                 class="tab-button" 
                 :class="{ active: activeTab === 'transactions' }"
@@ -470,9 +475,9 @@
              others, the profile, the theme and the logout in the menu "More" -->
         <nav class="bottom-nav" :aria-label="t('mainNavigation')">
             <button v-for="tab in [
+                        { key: 'overview', icon: 'dashboard', label: 'home' },
                         { key: 'transactions', icon: 'receipt', label: 'tabTransactions' },
                         { key: 'budget', icon: 'account_balance', label: 'tabBudget' },
-                        { key: 'insights', icon: 'analytics', label: 'tabInsights' },
                         { key: 'trends', icon: 'show_chart', label: 'tabTrends' }]"
                     :key="tab.key" type="button" class="bottom-nav-item"
                     :class="{ active: activeTab === tab.key }" :aria-current="activeTab === tab.key ? 'page' : null"
@@ -515,6 +520,10 @@
                     <button v-if="!isAdmin" type="button" :class="{ active: activeTab === 'agents' }"
                             :aria-current="activeTab === 'agents' ? 'page' : null" @click="navigateFromDrawer('agents')">
                         <span class="material-icons" aria-hidden="true">smart_toy</span>{{ t('tabAgents') }}
+                    </button>
+                    <button type="button" :class="{ active: activeTab === 'insights' }"
+                            :aria-current="activeTab === 'insights' ? 'page' : null" @click="navigateFromDrawer('insights')">
+                        <span class="material-icons" aria-hidden="true">analytics</span>{{ t('tabInsights') }}
                     </button>
                     <hr>
                     <button type="button" @click="showNavDrawer = false; openProfile()">
@@ -588,64 +597,93 @@
             </div>
             <!-- Transactions Tab -->
             <transition name="fade" mode="out-in">
-                <div v-if="activeTab === 'transactions'" key="transactions" class="tab-panel">
-                    <!-- Balance of the synchronized accounts, read at their last synchronization (#652) -->
-                    <section v-if="accountBalances.length > 0" class="account-balances" aria-labelledby="account-balances-title">
-                        <h2 id="account-balances-title" class="account-balances-title">{{ t('balancesTitle') }}</h2>
-                        <ul class="account-balances-list">
-                            <li v-for="account in accountBalances" :key="account.bankId" class="account-balance">
-                                <span class="account-balance-name">{{ account.name }}</span>
-                                <strong class="account-balance-amount" :class="account.balance >= 0 ? 'positive' : 'negative'">{{ formatBalance(account.balance, account.currency) }}</strong>
-                                <time v-if="account.at" class="account-balance-date" :datetime="account.at" :title="t('balanceUpdated', { date: formatDate(account.at) })"><span class="visually-hidden">{{ t('balanceUpdated', { date: formatDate(account.at) }) }}</span><span aria-hidden="true">{{ formatShortDate(account.at) }}</span></time>
-                            </li>
-                            <li v-for="total in accountBalanceTotals" :key="'total-' + total.currency" class="account-balance account-balance-total">
-                                <span class="account-balance-name">{{ t('balancesTotal') }}</span>
-                                <strong class="account-balance-amount" :class="total.total >= 0 ? 'positive' : 'negative'">{{ formatBalance(total.total, total.currency) }}</strong>
-                            </li>
-                        </ul>
-                    </section>
+                <div v-if="activeTab === 'overview'" key="overview" class="tab-panel overview-page">
+                    <div v-if="loadingTransactions" class="loading">{{ t('loadingMessage') }}</div>
+                    <div v-else class="monthly-overview">
+                        <section class="monthly-flow">
+                            <h2>{{ t('monthlyNet') }}</h2>
+                            <strong>{{ formatAmount(overview.net) }} {{ currencySymbol }}</strong>
+                            <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="flow-fill" x2="0" y2="1">
+                                        <stop stop-color="currentColor" stop-opacity=".3"/>
+                                        <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <polygon :points="'0,100 ' + overview.points + ' 400,100'" fill="url(#flow-fill)"/>
+                                <polyline :points="overview.points" fill="none" stroke="currentColor"
+                                          stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                            </svg>
+                            <div class="flow-totals">
+                                <span>{{ t('trendsCredit') }}<b class="positive">{{ formatAmount(overview.credit) }} {{ currencySymbol }}</b></span>
+                                <span>{{ t('trendsDebit') }}<b>{{ formatAmount(overview.debit) }} {{ currencySymbol }}</b></span>
+                            </div>
+                        </section>
+                        <section class="debit-card">
+                            <h2>{{ t('monthlyDebits') }}</h2>
+                            <p v-if="!overview.slices.length">{{ t('trendCategoriesEmpty') }}</p>
+                            <div v-else class="debit-body">
+                                <div class="debit-ring" :style="{ backgroundImage: overview.ring }" aria-hidden="true">
+                                    <span class="material-icons">pie_chart</span>
+                                </div>
+                                <ul>
+                                    <li v-for="(slice, i) in overview.slices" :key="slice.id">
+                                        <i :style="{ background: 'var(--slice-' + i + ')' }"></i>
+                                        <span>{{ slice.id === -1 ? t('remainingCategories') : slice.name || t('uncategorized') }}</span>
+                                        <b>{{ formatAmount(slice.value / 100) }} {{ currencySymbol }}</b>
+                                    </li>
+                                </ul>
+                            </div>
+                        </section>
+                        <section class="overview-recent">
+                            <div class="overview-heading">
+                                <h2>{{ t('recentMovements') }}</h2>
+                                <button type="button" @click="showMonthTransactions">
+                                    {{ t('seeAllMovements') }} <span class="material-icons" aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </div>
+                            <p v-if="!transactions.length">{{ t('emptyMessage') }}</p>
+                            <button v-for="item in transactions.slice(0, 5)" :key="item.id" class="overview-row"
+                                    type="button" @click="openTransactionModal(item)">
+                                <span class="transaction-icon" :style="transactionIconStyle(item)">
+                                    <span class="material-icons" aria-hidden="true">{{ transactionIcon(item) }}</span>
+                                </span>
+                                <span class="overview-label">{{ item.label }}
+                                    <small>{{ formatShortDate(item.rdate || item.date) }} · {{ categoryName(item) || t('uncategorized') }}</small>
+                                </span>
+                                <b :class="{ positive: Number(item.amount) > 0 }">{{ formatAmount(item.amount) }} {{ currencySymbol }}</b>
+                            </button>
+                        </section>
+                        <!-- Balance of the synchronized accounts, read at their last synchronization (#652) -->
+                        <section class="overview-accounts" aria-labelledby="account-balances-title">
+                            <div class="overview-heading">
+                                <h2 id="account-balances-title">{{ t('balancesTitle') }}</h2>
+                                <button v-if="isAdmin" type="button" @click="setActiveTab('accounts')">
+                                    {{ t('tabAccounts') }} <span class="material-icons" aria-hidden="true">arrow_forward</span>
+                                </button>
+                            </div>
+                            <p v-if="!accountBalances.length">{{ t('noBalanceAvailable') }}</p>
+                            <ul v-else class="account-balances-list">
+                                <li v-for="account in accountBalances" :key="account.bankId" class="account-balance">
+                                    <span class="account-balance-name">{{ account.name }}</span>
+                                    <strong class="account-balance-amount" :class="account.balance >= 0 ? 'positive' : 'negative'">{{ formatBalance(account.balance, account.currency) }}</strong>
+                                    <time v-if="account.at" class="account-balance-date" :datetime="account.at" :title="t('balanceUpdated', { date: formatDate(account.at) })"><span class="visually-hidden">{{ t('balanceUpdated', { date: formatDate(account.at) }) }}</span><span aria-hidden="true">{{ formatShortDate(account.at) }}</span></time>
+                                </li>
+                                <li v-for="total in accountBalanceTotals" :key="'total-' + total.currency" class="account-balance account-balance-total">
+                                    <span class="account-balance-name">{{ t('balancesTotal') }}</span>
+                                    <strong class="account-balance-amount" :class="total.total >= 0 ? 'positive' : 'negative'">{{ formatBalance(total.total, total.currency) }}</strong>
+                                </li>
+                            </ul>
+                        </section>
+                    </div>
+                </div>
+                <div v-else-if="activeTab === 'transactions'" key="transactions" class="tab-panel">
                     <div v-if="loadingTransactions" class="loading">
                         <div class="material-icons" aria-hidden="true">refresh</div>
                         <p>{{ t('loadingMessage') }}</p>
                     </div>
 
                     <template v-else-if="transactions.length > 0 || isSearching">
-                        <div v-if="!isSearching" class="monthly-overview">
-                            <section class="monthly-flow">
-                                <h2>{{ t('monthlyNet') }}</h2>
-                                <strong>{{ formatAmount(overview.net) }} {{ currencySymbol }}</strong>
-                                <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
-                                    <defs>
-                                        <linearGradient id="flow-fill" x2="0" y2="1">
-                                            <stop stop-color="currentColor" stop-opacity=".3"/>
-                                            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <polygon :points="'0,100 ' + overview.points + ' 400,100'" fill="url(#flow-fill)"/>
-                                    <polyline :points="overview.points" fill="none" stroke="currentColor"
-                                              stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                                </svg>
-                                <div class="flow-totals">
-                                    <span>{{ t('trendsCredit') }}<b class="positive">{{ formatAmount(overview.credit) }} {{ currencySymbol }}</b></span>
-                                    <span>{{ t('trendsDebit') }}<b>{{ formatAmount(overview.debit) }} {{ currencySymbol }}</b></span>
-                                </div>
-                            </section>
-                            <section class="debit-card">
-                                <h2>{{ t('monthlyDebits') }}</h2>
-                                <div class="debit-body">
-                                    <div class="debit-ring" :style="{ backgroundImage: overview.ring }" aria-hidden="true">
-                                        <span class="material-icons">pie_chart</span>
-                                    </div>
-                                    <ul>
-                                        <li v-for="(slice, i) in overview.slices" :key="slice.id">
-                                            <i :style="{ background: 'var(--slice-' + i + ')' }"></i>
-                                            <span>{{ slice.id === -1 ? t('remainingCategories') : slice.name || t('uncategorized') }}</span>
-                                            <b>{{ formatAmount(slice.value / 100) }} {{ currencySymbol }}</b>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </section>
-                        </div>
                         <!-- Search by label, the advanced search inside the field -->
                         <div class="transaction-search transaction-search-main" role="search">
                             <span class="material-icons" aria-hidden="true">search</span>

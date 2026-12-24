@@ -1,5 +1,8 @@
 {
     "appTitle": "Carbure",
+    "recentMovements": "Recent transactions",
+    "seeAllMovements": "View all",
+    "noBalanceAvailable": "No balances available",
     "overviewTitle": "Overview",
     "monthlyNet": "Monthly net flow",
     "monthlyDebits": "Debits by category",

@@ -72,6 +72,8 @@ async function openPortal(page, user) {
     }, username);
     await page.goto('/portal/');
     await base.expect(page.locator('.user-menu-name')).toHaveText(username);
+    // Existing signed-in scenarios start from the full transaction list.
+    await clickMainTab(page, tr('tabTransactions'));
 }
 
 /**

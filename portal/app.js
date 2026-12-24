@@ -141,7 +141,7 @@ const app = createApp({
     data() {
         return {
             // Core state
-            activeTab: 'transactions',
+            activeTab: 'overview',
             selectedMonth: new Date().getMonth() + 1,
             selectedYear: new Date().getFullYear(),
             // Months that have transactions, newest first: [{year, month}]
@@ -270,7 +270,7 @@ const app = createApp({
          * @returns {boolean}
          */
         isDrawerTab() {
-            return !['transactions', 'budget', 'insights', 'trends'].includes(this.activeTab);
+            return !['overview', 'transactions', 'budget', 'trends'].includes(this.activeTab);
         },
 
         /**
@@ -495,15 +495,27 @@ const app = createApp({
         },
 
         /**
-         * Back to the home page: transactions of the current month
+         * Back to the home page: overview of the current month
          */
         goHome() {
             const now = new Date();
             this.selectedMonth = now.getMonth() + 1;
             this.selectedYear = now.getFullYear();
-            this.setActiveTab('transactions');
+            this.setActiveTab('overview');
         },
         
+        /** Show all operations of the dashboard month, independent of the last search. */
+        showMonthTransactions() {
+            this.clearSearch();
+            this.transactionFilter = 'all';
+            this.uncategorizedOnly = false;
+            this.recurringOnly = false;
+            if (this.selectingTransactions) {
+                this.toggleTransactionSelection();
+            }
+            this.setActiveTab('transactions');
+        },
+
         /**
          * Sets the active tab and loads corresponding data
          * @param {string} tab - Tab name ('transactions', 'budget', 'insights', 'users')
@@ -531,6 +543,7 @@ const app = createApp({
          */
         refreshCurrentTab() {
             switch (this.activeTab) {
+                case 'overview':
                 case 'transactions':
                     this.loadTransactions(this.selectedMonth, this.selectedYear);
                     break;
@@ -605,7 +618,7 @@ const app = createApp({
             }
 
             // Abort transaction requests if not on transactions tab
-            if (tab !== 'transactions') {
+            if (tab !== 'transactions' && tab !== 'overview') {
                 this.abortTransactions();
             }
 
@@ -785,7 +798,7 @@ const app = createApp({
             const signedIn = this.isAuthenticated;
             this.isAuthenticated = false;
             this.currentUser = null;
-            this.activeTab = 'transactions';
+            this.activeTab = 'overview';
             this.loginForm.password = '';
             this.mfaLogin = null;
             // The banners of the administrators are not shown to the next user (#568)

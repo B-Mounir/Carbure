@@ -52,6 +52,7 @@ test('a transaction whose label is reported is flagged in the list and its detai
 
     expect((await api.put('/api/lab', { data: { scamprint: true } })).ok()).toBe(true);
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(row().locator('.scam-badge')).toHaveText(new RegExp(tr('scamBadge')));
     // Only this one: the transactions of the seed are not reported
     await expect(page.locator('.scam-badge')).toHaveCount(1);
@@ -73,6 +74,7 @@ test('a member who is not an administrator sees the flag but not the Lab', async
     expect((await api.post('/api/transaction', { data: { account: 1, date: today(), label: REPORTED, amount: -49.9 } })).ok()).toBe(true);
     expect((await api.put('/api/lab', { data: { scamprint: true } })).ok()).toBe(true);
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(page.locator('.transaction-item').filter({ hasText: REPORTED }).locator('.scam-badge')).toBeVisible();
     await expect(page.locator('.tabs').getByRole('button', { name: tr('tabAdministration'), exact: true })).toHaveCount(0);
 });

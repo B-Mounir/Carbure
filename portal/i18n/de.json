@@ -1,5 +1,8 @@
 {
     "appTitle": "Carbure",
+    "recentMovements": "Letzte Buchungen",
+    "seeAllMovements": "Alle anzeigen",
+    "noBalanceAvailable": "Keine Kontostände verfügbar",
     "overviewTitle": "Übersicht",
     "monthlyNet": "Monatlicher Nettofluss",
     "monthlyDebits": "Abbuchungen nach Kategorie",

@@ -30,7 +30,7 @@ test('the login screen of a demonstration instance is readable', async ({ page }
 
 test('every tab is readable, buttons on hover included', async ({ adminPage: page }) => {
     const problems = [];
-    const tabs = ['tabTransactions', 'tabBudget', 'tabInsights', 'tabTrends', 'tabTags', 'tabRules', 'tabAccounts'];
+    const tabs = ['overviewTitle', 'tabTransactions', 'tabBudget', 'tabInsights', 'tabTrends', 'tabTags', 'tabRules', 'tabAccounts'];
     for (const tab of tabs) {
         await openTab(page, tr(tab));
         await expect(page.locator('.tab-button.active')).toContainText(tr(tab));
@@ -273,6 +273,7 @@ test('the menus, modals and the synchronization log are readable', async ({ admi
     const [commented] = await (await api.get('/api/transaction')).json();
     await api.put('/api/transaction/comment', { data: { id: commented.id, comment: 'Remboursé par Paul en juin, la moitié du montant' } });
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(page.locator('.transaction-comment')).toBeVisible();
     problems.push(...await contrastProblems(page, tr('transactionComment')));
 

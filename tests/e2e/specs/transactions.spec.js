@@ -19,7 +19,8 @@ test('lists the transactions of the month under the search bar (#413)', async ({
     await expect(row(page, 'CB SUPERMARCHE CASINO').locator('.category-chip')).toHaveText('Supermarché');
 });
 
-test('shows the balance of the synchronized accounts above the transactions (#652)', async ({ adminPage: page }) => {
+test('shows the balance of the synchronized accounts on the overview (#652)', async ({ adminPage: page }) => {
+    await openTab(page, tr('overviewTitle'));
     const balances = page.getByRole('region', { name: tr('balancesTitle') });
     await expect(balances).toBeVisible();
     // One card per account with a balance: not fail@bank, never synchronized
@@ -217,6 +218,7 @@ test('checks and unchecks a transaction', async ({ adminPage: page, api }) => {
     expect(Number(saved.find(t => t.label === 'CB SUPERMARCHE CASINO').pointed)).toBe(1);
 
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(row(page, 'CB SUPERMARCHE CASINO').getByRole('button', { name: tr('uncheckTransaction') })).toBeVisible();
 });
 
@@ -565,6 +567,7 @@ test('shows the recurring transactions of the month in a bar folded by default (
 
     // Unfolded: remembered in this browser
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(unfold).toHaveAttribute('aria-expanded', 'true');
     await expect(details).toBeVisible();
 
@@ -577,6 +580,7 @@ test('shows the recurring transactions of the month in a bar folded by default (
     await expect(details).toBeHidden();
     await expect(page.locator('.transaction-item')).toHaveCount(6);
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(unfold).toHaveAttribute('aria-expanded', 'false');
     await expect(details).toBeHidden();
 });
@@ -708,6 +712,7 @@ test('imports a statement file without any account to synchronize', async ({ adm
     // Empty month (as on a new installation): the import is offered by the empty state
     await page.route('**/api/transaction?month=*', route => route.fulfill({ json: [] }));
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(page.locator('.empty-state')).toContainText(tr('emptyImportHint'));
     await page.locator('.empty-state').getByRole('button', { name: tr('importButton') }).click();
     await page.unroute('**/api/transaction?month=*');

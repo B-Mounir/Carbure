@@ -1,6 +1,6 @@
 // The portal on a phone (#353): the tabs of every day in a bottom navigation, the others,
 // the profile, the theme and the logout in its menu "More"; the period on one line
-const { test, expect, tr } = require('../fixtures');
+const { test, expect, openTab, tr } = require('../fixtures');
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -66,6 +66,7 @@ test('the transactions on a phone: search bar, recurring strip, icon buttons, fu
     const ids = (await (await api.get('/api/transaction')).json()).map(t => t.id);
     await api.put('/api/transaction/tags', { data: { ids, add: [tag.id] } });
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
 
     // The search bar over the whole width, the strip of the recurring ones compact (#413)
     const viewport = page.viewportSize();

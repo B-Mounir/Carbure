@@ -135,7 +135,7 @@ test('a new password closes the other sessions and keeps this one', async ({ use
     expect(await sessionCookie(page)).not.toBe(before);
     await page.reload();
     await expect(page.locator('.user-menu-name')).toHaveText('marie');
-    await expect(page.locator('.transaction-item').first()).toBeVisible();
+    await expect(page.locator('.overview-row').first()).toBeVisible();
 });
 
 test('switches the portal to English', async ({ userPage: page }) => {

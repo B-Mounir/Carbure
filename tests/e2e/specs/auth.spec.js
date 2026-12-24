@@ -6,7 +6,7 @@ const USER_TABS = ['tabTransactions', 'tabBudget', 'tabInsights', 'tabTrends', '
 
 test('logs in and out from the login screen', async ({ page }) => {
     await page.goto('/portal/');
-    await expect(page.locator('.login-subtitle')).toHaveText('Reprenez le contrôle de votre budget');
+    await expect(page.locator('#app[data-v-app] .login-subtitle')).toHaveText('Reprenez le contrôle de votre budget');
     // The API is found from the address of the portal: no field to type it
     await expect(page.locator('#apiUrl')).toHaveCount(0);
 
@@ -15,7 +15,7 @@ test('logs in and out from the login screen', async ({ page }) => {
     await page.getByRole('button', { name: tr('loginButton') }).click();
 
     await expect(page.locator('.user-menu-name')).toHaveText('admin');
-    await expect(page.locator('.transaction-item').first()).toBeVisible();
+    await expect(page.locator('.overview-row').first()).toBeVisible();
 
     await page.locator('.user-menu-toggle').click();
     await page.getByRole('menuitem', { name: tr('logout') }).click();
@@ -215,12 +215,12 @@ test('hides the administration tabs from a user', async ({ userPage: page }) => 
     }
 });
 
-test('the logo brings back the transactions of the current month', async ({ adminPage: page }) => {
+test('the logo brings back the overview of the current month', async ({ adminPage: page }) => {
     await page.locator('.tabs').getByRole('button', { name: tr('tabTrends'), exact: true }).click();
     await page.locator('#month').selectOption({ index: 0 });
 
     await page.locator('.app-home').click();
 
-    await expect(page.locator('.tabs .tab-button.active')).toHaveAccessibleName(tr('tabTransactions'));
+    await expect(page.locator('.tabs .tab-button.active')).toHaveAccessibleName(tr('overviewTitle'));
     await expect(page.locator('#month')).toHaveValue(String(new Date().getMonth() + 1));
 });

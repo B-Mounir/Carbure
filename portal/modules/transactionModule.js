@@ -350,8 +350,9 @@ export function createTransactionModule(getApiService) {
                         this.loadTags?.();
                     }
                     this.loadRecurring(month, year);
-                    // Balances of the accounts, above the transactions (#652)
-                    this.loadBalances?.();
+                    if (this.activeTab === 'overview') {
+                        this.loadBalances?.();
+                    }
                 } catch (err) {
                     if (err.name === 'AbortError') {
                         return;

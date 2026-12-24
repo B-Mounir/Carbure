@@ -40,7 +40,6 @@ body { font-variant-numeric: tabular-nums; }
 .header .app-logo { width: 34px; height: 34px; }
 .transactions-header h2 { font-size: 21px; letter-spacing: -.5px; }
 .transactions-header { padding: 18px 22px; }
-.account-balances { margin-bottom: 16px; }
 .monthly-overview {
     --slice-0: #e7b45b;
     --slice-1: #70b6a1;
@@ -145,10 +144,6 @@ body { font-variant-numeric: tabular-nums; }
 }
 .account-balances-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 @media (min-width: 769px) {
-    .account-balances:has(li:only-child) { display: flex; align-items: center; gap: 24px; padding-block: 10px; }
-    .account-balances:has(li:only-child) h2 { margin: 0; }
-    .account-balances-list:has(li:only-child) { flex: 1; }
-    .account-balance:only-child { background: transparent; border: 0; }
     .transactions-list .transaction-item { padding-block: 14px; }
 }
 @media (min-width: 1050px) {
@@ -156,4 +151,52 @@ body { font-variant-numeric: tabular-nums; }
 }
 @media (max-width: 1049px) {
     .overview-title { display: none; }
+}
+
+/* Dashboard shortcuts keep the selected accounting month. */
+.overview-page .monthly-overview > section { min-width: 0; }
+.overview-heading, .overview-row { display: flex; align-items: center; gap: 12px; }
+.overview-heading { justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+.overview-heading button, .overview-row {
+    background: transparent;
+    color: var(--text-primary);
+    box-shadow: none;
+    border: 0;
+    font-size: 14px;
+    letter-spacing: normal;
+    text-transform: none;
+    min-height: 44px;
+}
+.overview-heading button { padding: 6px 10px; color: var(--primary-color); }
+.overview-heading button .material-icons { font-size: 17px; }
+.overview-row {
+    width: 100%;
+    padding: 12px 4px;
+    justify-content: flex-start;
+    text-align: left;
+    border-radius: 0;
+    border-top: 1px solid var(--divider);
+    white-space: normal;
+}
+.overview-heading button:hover, .overview-row:hover {
+    color: var(--text-primary);
+    background: var(--background);
+    transform: none;
+    box-shadow: none;
+}
+.overview-row .transaction-icon { flex: 0 0 36px; width: 36px; height: 36px; margin: 0; }
+.overview-label { flex: 1; min-width: 0; }
+.overview-label small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; color: var(--text-secondary); }
+.overview-row b { font-weight: 500; max-width: 45%; }
+.overview-row b.positive { color: var(--success-color); }
+.overview-accounts { align-self: start; }
+.overview-page .account-balances-list { grid-template-columns: minmax(0, 1fr); }
+.overview-page .account-balance { padding: 16px; }
+.overview-page .account-balance-amount { white-space: normal; }
+.overview-page .account-balance-total { background: transparent; }
+.monthly-overview p { margin-top: 16px; color: var(--text-secondary); }
+@media (max-width: 450px) {
+    .overview-row { gap: 8px; }
+    .overview-heading h2 { font-size: 15px; }
+    .overview-heading button { padding-inline: 3px; }
 }

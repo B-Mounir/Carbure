@@ -71,7 +71,7 @@ test('a user does not see the banners of the administrators', async ({ page, use
     await outdated(page);
     await page.reload();
 
-    await expect(page.locator('.transaction-item').first()).toBeVisible();
+    await expect(page.locator('.overview-row').first()).toBeVisible();
     await expect(page.locator('.schema-banner')).toHaveCount(0);
 });
 
@@ -90,12 +90,12 @@ test('the banners of an administrator are not shown to the next user who logs in
     await page.getByLabel(tr('password')).fill('marie-password');
     await page.getByRole('button', { name: tr('loginButton') }).click();
     await expect(page.locator('.user-menu-name')).toHaveText('marie');
-    await expect(page.locator('.transaction-item').first()).toBeVisible();
+    await expect(page.locator('.overview-row').first()).toBeVisible();
     await expect(page.locator('.schema-banner')).toHaveCount(0);
 });
 
 test('the up-to-date e2e database shows no banner', async ({ adminPage: page }) => {
-    await expect(page.locator('.transaction-item').first()).toBeVisible();
+    await expect(page.locator('.overview-row').first()).toBeVisible();
     await expect(page.locator('.schema-banner')).toHaveCount(0);
 });
 

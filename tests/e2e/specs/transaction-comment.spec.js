@@ -1,5 +1,5 @@
 // Free-text comment of a transaction, written from its detail
-const { test, expect, tr, currentMonth } = require('../fixtures');
+const { test, expect, openTab, tr, currentMonth } = require('../fixtures');
 
 /** Row of a transaction, by its label */
 const row = (page, label) => page.locator('.transaction-item').filter({ hasText: label });
@@ -56,6 +56,7 @@ test('adds a comment to a transaction, shown in the list, then removes it', asyn
 
     // Still there after a reload, and found by the search
     await page.reload();
+    await openTab(page, tr('tabTransactions'));
     await expect(row(page, label).locator('.transaction-comment')).toContainText(comment);
     const search = await (await api.get(`/api/transaction/search?query=${encodeURIComponent('anniversaire')}`)).json();
     expect(search.map(t => t.id)).toEqual([before.id]);

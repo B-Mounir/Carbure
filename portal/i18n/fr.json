@@ -1,5 +1,8 @@
 {
     "appTitle": "Carbure",
+    "recentMovements": "Dernières opérations",
+    "seeAllMovements": "Tout voir",
+    "noBalanceAvailable": "Aucun solde disponible",
     "overviewTitle": "Vue d’ensemble",
     "monthlyNet": "Flux net du mois",
     "monthlyDebits": "Débits par catégorie",
